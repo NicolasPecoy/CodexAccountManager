@@ -20,5 +20,9 @@ if (!['win32', 'darwin', 'linux'].includes(platform) || architectures.some(arch 
     const output = await packager({ dir: path.join(__dirname, '..'), out: path.join(__dirname, '..', 'dist'), name: 'Codex Account Manager', executableName: 'CodexAccountManager', platform, arch, appBundleId: 'local.codex-account-manager', appCategoryType: 'public.app-category.developer-tools', extendInfo: platform === 'darwin' ? { LSUIElement: true } : undefined, asar: { unpack: '{**/*.ps1,**/windows-window-host.cs}' }, overwrite: true, prune: true, ignore: [/^\/(dist|artifacts|tests|scripts|__pycache__|\.git|\.github)(\/|$)/, /\.(pdf|py|pyc|txt|lnk)$/i], ...(platform === 'darwin' ? { osxSign: process.platform === 'darwin' ? { identity: '-', preAutoEntitlements: false, optionsForFile: () => ({ hardenedRuntime: false, entitlements: path.join(__dirname, 'entitlements.mac.plist') }) } : false } : {}) });
     if (!output.length) throw new Error(`No se generó el paquete ${platform}/${arch}.`);
     console.log(output.join('\n'));
+    if (platform === 'darwin' && process.platform === 'linux') {
+      const result = require('node:child_process').spawnSync('tar', ['-czf', path.join(__dirname,'..','dist',`CodexAccountManager-mac-${arch}.tar.gz`), '-C', output[0], 'Codex Account Manager.app'], {stdio:'inherit'});
+      if(result.status!==0) throw new Error('Mac update archive creation failed.');
+    }
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

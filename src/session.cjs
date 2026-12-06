@@ -5,7 +5,7 @@ const path = require('node:path');
 function applyWindows(state, windows) {
   const activePid = windows.foregroundWindow === windows.dock?.handle && windows.dock?.visible ? windows.attachedPid : windows.foregroundPid;
   const profiles = Object.fromEntries(Object.entries(state.profiles).map(([id, profile]) => [id, { ...profile,
-    windowOpen: windows.windows.some(window => window.pid === profile.pid && window.visible && !window.minimized) }]));
+    windowOpen: windows.windows.some(window => window.pid === profile.pid && window.visible && !window.minimized && window.onScreen !== false) }]));
   const activeProfile = Object.keys(profiles).find(id => profiles[id].pid === activePid) || null;
   return { ...state, profiles, activeProfile, native: windows };
 }
@@ -24,7 +24,8 @@ class SessionCoordinator {
     const stamp = JSON.stringify(await Promise.all(['work','personal'].map(async id => {
       try { const stat=await fs.stat(path.join(state.directories[id].home,'auth.json')); return [stat.mtimeMs,stat.size]; } catch { return null; }
     })));
-    if (state.installed && (forceAccounts || !this.accounts || stamp!==this.accountStamp || Date.now()-this.accountsChecked > 60000)) {
+    const retryUnavailable=this.accounts && Object.values(this.accounts).some(account=>account.unavailable) && Date.now()-this.accountsChecked>5000;
+    if (state.installed && (forceAccounts || retryUnavailable || !this.accounts || stamp!==this.accountStamp || Date.now()-this.accountsChecked > 60000)) {
       const binary = await this.binaryFinder(state);
       this.accounts = Object.fromEntries(await Promise.all(['work','personal'].map(async id => {
         try { return [id, binary ? await this.accountReader(binary, state.directories[id]) : { unavailable: true }]; }
@@ -47,7 +48,7 @@ class SessionCoordinator {
     const result = await this.service.launch(id);
     const state = await this.inspect();
     const activeWindow=state.native?.windows.find(window=>window.handle===state.native.foregroundWindow);
-    if (!result.focused || state.activeProfile !== id || activeWindow?.inputReady===false) throw new AppError('focusFailed', 'The requested account is not ready for keyboard and mouse input.');
+    if (!result.focused || state.activeProfile !== id || activeWindow?.inputReady===false || activeWindow?.onScreen===false) throw new AppError('focusFailed', 'The requested account is not ready for keyboard and mouse input.');
     const identity = state.profiles[id].identity;
     const other = state.profiles[id === 'work' ? 'personal' : 'work'].identity;
     if (identity.signedIn && other.signedIn && identity.fingerprint && identity.fingerprint === other.fingerprint) {

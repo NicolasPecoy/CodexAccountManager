@@ -1,0 +1,60 @@
+name: Release installers
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run installer:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/installers/*.exe
+  mac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run installer:mac
+      - run: python3 scripts/verify-mac-package.py dist/installers/*.pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-installers
+          path: dist/installers/*.pkg
+  draft:
+    needs: [windows, mac]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist/installers
+          merge-multiple: true
+      - run: node scripts/checksums.cjs
+      - name: Create draft release with verified installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          test "$TAG" = "v$(node -p 'require("./package.json").version')"
+          gh release create "$TAG" dist/installers/*.exe dist/installers/*.pkg dist/installers/SHA256SUMS.txt --draft --generate-notes --title "Codex Account Manager $TAG"

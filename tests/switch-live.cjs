@@ -10,7 +10,7 @@ let app, helper, originalSettings, personalWindow, originalPosition, main, dock;
 const inspect=()=>main.evaluate(()=>window.accounts.inspect()).then(result=>{assert.equal(result.ok,true);return result.value;});
 async function wait(check,label,timeout=45000) {
   const deadline=Date.now()+timeout;
-  while(Date.now()<deadline) { const value=await check(); if(value) {if(label)checks.push(label);return value;} await new Promise(resolve=>setTimeout(resolve,150)); }
+  while(Date.now()<deadline) { const value=await check(); if(value) {if(label){checks.push(label);console.log('PASS: '+label);}return value;} await new Promise(resolve=>setTimeout(resolve,150)); }
   throw new Error('Timed out: '+label);
 }
 async function active(id) {
@@ -26,7 +26,7 @@ async function active(id) {
   await main.evaluate(async()=>window.accounts.settings({...((await window.accounts.getSettings()).value),language:'en',autoCompanion:true}));
   await wait(()=>{dock=app.windows().find(page=>page.url().endsWith('/dock.html'));return dock;},'Attached toolbar created');
   await dock.waitForLoadState();
-  const before=await inspect();
+  const before=await wait(async()=>{const state=await inspect();return state.profiles.work.identity?.signedIn&&state.profiles.personal.identity?.signedIn&&state;},'Both signed-in account identities are available',90000);
   assert.equal(before.profiles.work.identity.signedIn,true);assert.equal(before.profiles.personal.identity.signedIn,true);
   assert.equal(before.profiles.work.identity.source,'app-server');assert.equal(before.profiles.personal.identity.source,'app-server');
   assert.notEqual(before.profiles.work.identity.fingerprint,before.profiles.personal.identity.fingerprint);
@@ -34,6 +34,12 @@ async function active(id) {
   helper=new NativeWindows(root);await helper.configure(before);
   personalWindow=before.native.windows.find(window=>window.pid===before.profiles.personal.pid);
   assert.ok(personalWindow);originalPosition={x:personalWindow.x,y:personalWindow.y};
+  await helper.request('move',{handle:personalWindow.handle,x:-32000,y:-32000});
+  await wait(async()=>!(await helper.state()).windows.find(window=>window.handle===personalWindow.handle).onScreen,'Reproduced an open personal account outside all displays');
+  await main.click('#card-personal');await main.click('#launch');
+  await active('personal');
+  assert.equal((await inspect()).native.windows.find(window=>window.handle===personalWindow.handle).onScreen,true);
+  checks.push('Switch recovers the off-screen account onto a usable display');
   await helper.request('hide',{handle:personalWindow.handle});
   await wait(async()=>!(await helper.state()).windows.find(window=>window.handle===personalWindow.handle).visible,'Reproduced a running personal profile with a hidden window');
   await main.click('#card-personal');await main.click('#launch');

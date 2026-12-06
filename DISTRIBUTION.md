@@ -1,10 +1,10 @@
-# Codex Account Manager 1.1.0 — distribution
+# Codex Account Manager 1.1.1 — distribution
 
 Share exactly one of these installers with each recipient:
 
-- Windows x64: **CodexAccountManager-Setup-1.1.0-x64.exe**
-- Mac Apple Silicon (M series): **CodexAccountManager-1.1.0-mac-arm64.pkg**
-- Mac Intel: **CodexAccountManager-1.1.0-mac-x64.pkg**
+- Windows x64: **CodexAccountManager-Setup-1.1.1-x64.exe**
+- Mac Apple Silicon (M series): **CodexAccountManager-1.1.1-mac-arm64.pkg**
+- Mac Intel: **CodexAccountManager-1.1.1-mac-x64.pkg**
 
 The files are in `dist/installers/`. `SHA256SUMS.txt` is optional. All three installers include the app and Electron runtime. An internet connection is not needed to install the manager. Node.js, npm, Python, Docker, .NET SDK and developer tools are not required on recipient computers. Windows uses the OS-bundled Windows PowerShell 5.1 and .NET Framework. The official Codex app, internet access for Codex and the recipient's own accounts are separate prerequisites. Never send your profile directories, auth.json files or account data.
 
@@ -19,6 +19,8 @@ The files are in `dist/installers/`. `SHA256SUMS.txt` is optional. All three ins
 Uninstall from Installed apps. Startup registration is removed; account files and preferences remain. The installer is not digitally signed with a distribution certificate, so Windows may show an unknown-publisher warning. Follow your organization's software policy.
 
 ## Mac installation and acceptance checklist
+
+Requires macOS 13 or later (as declared by the bundled runtime).
 
 1. Choose the PKG matching your processor and run it. It installs to `/Applications`; macOS will request installer authorization. These are development packages without Apple distribution signing/notarization. If blocked, explicit approval in macOS Privacy & Security may be required.
 2. Confirm the app is in the menu bar with no Dock icon. If it did not start immediately, open `/Applications/Codex Account Manager.app` once.
@@ -35,3 +37,13 @@ Mac packages have been built and structurally inspected on Windows. Native macOS
 ## Compatibility
 
 Supports Codex Desktop, including the unified Codex package whose window is named ChatGPT. The separate consumer ChatGPT Desktop app does not expose this Codex profile mechanism and is not supported. This app follows Codex visually with an independent toolbar; it does not inject code into the official app. Both account processes remain independent. Desktop profile overrides should be rechecked after major Codex updates.
+
+## Automatic GitHub updates
+
+The installed app checks `https://github.com/NicolasPecoy/CodexAccountManager` 30 seconds after startup and every six hours. Preferences also has Automatic updates and Check for updates controls, translated in English and Spanish. Only stable releases with a newer three-part version are eligible. Prereleases and drafts are ignored. The app downloads the matching installer, verifies its exact size and SHA-256 against the release's SHA256SUMS.txt, and only then starts installation. Downloads never contain account files or credentials. Updates restart the manager and leave Codex processes open.
+
+Windows updates run silently in the existing per-user installation folder. Mac updates start the system installer through a macOS administrator authorization prompt; that OS approval cannot be made silent by this user-level app. If authorization is canceled, open the installed manager again. Never change macOS security settings to make unattended installation possible.
+
+At preparation time the public GitHub release endpoint returned 404. The repository must be publicly readable and have a published stable release before recipients can update without GitHub credentials. No private token is embedded in the app. The Windows upgrade pipeline was tested using a controlled release response and a real 1.1.0 → 1.1.1 installer upgrade; a live download from a published release remains unverified.
+
+To publish future updates, change package.json/package-lock.json version together, commit the source, and push the matching `vX.Y.Z` tag. `.github/workflows/release.yml` builds the three installers and checksums and creates a **draft** release. Review it, then publish that stable release to enable automatic updates. Upload the exact installer names produced by the build together with SHA256SUMS.txt. Do not rename assets. The updater ignores newer tags whose matching installer or checksum is missing. The release workflow has been prepared locally; it has not been run in GitHub from this machine.

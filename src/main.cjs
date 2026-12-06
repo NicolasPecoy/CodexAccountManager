@@ -7,8 +7,9 @@ const { NativeWindows } = require('./native-windows.cjs');
 const { NativeMac } = require('./native-mac.cjs');
 const { SessionCoordinator } = require('./session.cjs');
 const { Startup } = require('./startup.cjs');
-let win, dockWin, tray, timer, attachmentTimer, quitting = false;
-let settings = { theme: 'dark', closeToTray: true, autoCompanion: true, startAtLogin: true, language: 'en', attachmentVersion: 2 };
+const { ReleaseUpdater, launchInstaller } = require('./updater.cjs');
+let win, dockWin, tray, timer, attachmentTimer, updateTimer, updateDelay, updater, quitting = false;
+let settings = { theme: 'dark', closeToTray: true, autoCompanion: true, startAtLogin: true, autoUpdate: true, language: 'en', attachmentVersion: 2 };
 let writeSettings;
 const e2e = process.env.CAM_E2E === '1' && !app.isPackaged;
 const startup = new Startup(app, { disabled: e2e });
@@ -33,7 +34,7 @@ async function launch(id) {
   broadcast('profiles:changed', value.state);
   return value;
 }
-function show() { if (win && !win.isDestroyed()) { win.show(); win.focus(); } }
+function show() { if (win && !win.isDestroyed()) { if(win.isMinimized()) win.restore(); win.show(); win.setSkipTaskbar(true); win.focus(); } }
 function broadcast(channel, data) {
   for (const target of [win,dockWin]) if (target && !target.isDestroyed()) target.webContents.send(channel, data);
 }
@@ -114,6 +115,7 @@ else {
     let settingsQueue = Promise.resolve();
     try { const saved = JSON.parse(await fs.readFile(settingsFile, 'utf8')); settings.theme = saved.theme === 'light' ? 'light' : 'dark'; settings.closeToTray = saved.closeToTray !== false; settings.autoCompanion = saved.attachmentVersion === 2 ? saved.autoCompanion !== false : true; settings.language = normalizeLanguage(saved.language); } catch {}
     try { const saved = JSON.parse(await fs.readFile(settingsFile, 'utf8')); settings.startAtLogin = saved.startAtLogin !== false; } catch {}
+    try { const saved = JSON.parse(await fs.readFile(settingsFile, 'utf8')); settings.autoUpdate = saved.autoUpdate !== false; } catch {}
     if (process.platform === 'darwin') { app.setActivationPolicy('accessory'); app.dock?.hide(); }
     // Only installed copies register login startup; development builds never do.
     settings.startup = await startup.status();
@@ -135,11 +137,15 @@ else {
     handle('profiles:folder', async id => { validateProfile(id); const target = service.directories[id].home; await fs.access(target); const error = await shell.openPath(target); if (error) throw new Error(error); });
     handle('window:companion', async enabled => { if (typeof enabled !== 'boolean') throw new AppError('invalidMode', 'Invalid mode.'); if(enabled) await enableAttachment(); else await writeSettings({...settings,autoCompanion:false}); return enabled; });
     handle('settings:get', async () => ({ ...settings, startup: await startup.status() }));
+    updater = new ReleaseUpdater({ version: app.getVersion(), directory: path.join(app.getPath('userData'),'updates'), notify: state => broadcast('updates:changed',state), install: async file => { await launchInstaller(file); quitting=true; app.quit(); } });
+    handle('updates:get', () => ({...updater.state, available: settings.startup.available}));
+    handle('updates:check', async () => { if(!settings.startup.available) return {...updater.state,status:'installRequired'}; return updater.check(); });
     writeSettings = value => {
       const pending = settingsQueue.catch(() => {}).then(async () => {
       if (!value || !['dark', 'light'].includes(value.theme) || typeof value.closeToTray !== 'boolean' || (value.language !== undefined && !['en', 'es'].includes(value.language))) throw new AppError('invalidSettings', 'Invalid preferences.');
       if (value.startAtLogin !== undefined && typeof value.startAtLogin !== 'boolean') throw new AppError('invalidSettings', 'Invalid preferences.');
-      const next = { theme: value.theme, closeToTray: value.closeToTray, autoCompanion: value.autoCompanion === true, startAtLogin: value.startAtLogin ?? settings.startAtLogin, language: normalizeLanguage(value.language), attachmentVersion: 2 };
+      if (value.autoUpdate !== undefined && typeof value.autoUpdate !== 'boolean') throw new AppError('invalidSettings', 'Invalid preferences.');
+      const next = { theme: value.theme, closeToTray: value.closeToTray, autoCompanion: value.autoCompanion === true, startAtLogin: value.startAtLogin ?? settings.startAtLogin, autoUpdate: value.autoUpdate ?? settings.autoUpdate, language: normalizeLanguage(value.language), attachmentVersion: 2 };
       if(next.startAtLogin !== settings.startAtLogin || value.updateStartup === true) await startup.set(next.startAtLogin);
       await fs.mkdir(app.getPath('userData'), { recursive: true }); const temporary = settingsFile + '.tmp'; await fs.writeFile(temporary, JSON.stringify(next), { mode: 0o600 }); await fs.rename(temporary, settingsFile);
       next.startup = await startup.status();
@@ -174,7 +180,9 @@ else {
     let checkingAttachment=false;
     if(!e2e) attachmentTimer=setInterval(async()=>{if(checkingAttachment || !settings.autoCompanion) return; checkingAttachment=true; try {const state=await sessions.heartbeat(); if(state) {await syncCompanion(state); broadcast('profiles:changed',state);}} catch{} finally{checkingAttachment=false;}},500);
     app.on('activate', show);
+    const checkUpdates=()=>{if(settings.autoUpdate && settings.startup.available) updater.check();};
+    updateDelay=setTimeout(checkUpdates,30000);updateTimer=setInterval(checkUpdates,6*60*60*1000);
   }).catch(error => { console.error(error); app.exit(1); });
 }
-app.on('before-quit', () => { quitting = true; clearInterval(timer); clearInterval(attachmentTimer); native?.close(); if(dockWin&&!dockWin.isDestroyed()) dockWin.destroy(); tray?.destroy(); });
+app.on('before-quit', () => { quitting = true; clearInterval(timer); clearInterval(attachmentTimer); clearInterval(updateTimer); clearTimeout(updateDelay); native?.close(); if(dockWin&&!dockWin.isDestroyed()) dockWin.destroy(); tray?.destroy(); });
 app.on('window-all-closed', () => { if (e2e || quitting || !settings.closeToTray) app.quit(); });

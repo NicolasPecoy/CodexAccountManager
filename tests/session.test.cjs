@@ -2,10 +2,10 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { applyWindows, SessionCoordinator } = require('../src/session.cjs');
 const { publicIdentity } = require('../src/accounts.cjs');
-function setup({ focused=true, same=false, signedIn=true, activePid=22, inputReady=true }={}) {
+function setup({ focused=true, same=false, signedIn=true, activePid=22, inputReady=true, onScreen=true }={}) {
   const state = { installed:true, directories:{work:{home:'/nonexistent/work'},personal:{home:'/nonexistent/personal'}}, profiles:{work:{running:true,pid:11},personal:{running:true,pid:22}} };
   const service = { inspect:async()=>structuredClone(state), launch:async()=>({pid:22,running:true,focused}) };
-  const native = { configure:async()=>({foregroundPid:activePid,foregroundWindow:'102',windows:[{pid:11,handle:'101',visible:true,minimized:false},{pid:22,handle:'102',visible:true,minimized:false,inputReady}]}) };
+  const native = { configure:async()=>({foregroundPid:activePid,foregroundWindow:'102',windows:[{pid:11,handle:'101',visible:true,minimized:false},{pid:22,handle:'102',visible:true,minimized:false,inputReady,onScreen}]}) };
   const coordinator=new SessionCoordinator(service,native,{binaryFinder:async()=>'/binary',accountReader:async(_,dirs)=>signedIn?publicIdentity({type:'chatgpt',email:same?'same@example.test':dirs.home+'@example.test'}):{signedIn:false}});
   return {coordinator,state};
 }
@@ -19,6 +19,11 @@ test('switch requires the target account to actually become foreground',async()=
 });
 test('a foreground window that cannot receive input is not reported as a successful switch',async()=>{
   await assert.rejects(setup({inputReady:false}).coordinator.switch('personal'),error=>error.code==='focusFailed');
+});
+test('an off-screen foreground window is not reported as accessible or a successful switch',async()=>{
+  const {coordinator}=setup({onScreen:false});
+  assert.equal((await coordinator.inspect()).profiles.personal.windowOpen,false);
+  await assert.rejects(coordinator.switch('personal'),error=>error.code==='focusFailed');
 });
 test('successful switch verifies distinct saved identities through the account reader',async()=>{
   const result=await setup().coordinator.switch('personal');

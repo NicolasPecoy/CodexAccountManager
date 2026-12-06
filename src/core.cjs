@@ -97,7 +97,7 @@ class ProfileService {
     for (let n = 0; n < 35; n++) {
       try {
         const window = await this.windows.focus(result.pid);
-        if (!window.visible || window.minimized || window.pid !== result.pid || window.inputReady === false) throw new Error('Account window is not ready for input.');
+        if (!window.visible || window.minimized || window.pid !== result.pid || window.inputReady === false || window.onScreen === false) throw new Error('Account window is not ready for input.');
         return { ...result, focused: true, window: window.handle };
       } catch (error) {
         if (n === 34) throw new AppError('focusFailed', 'The requested account window could not be activated.');

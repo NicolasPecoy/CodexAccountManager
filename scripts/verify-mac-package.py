@@ -36,12 +36,12 @@ for filename in sys.argv[1:]:
         entries[entry.findtext('name')] = package[offset:offset+size]
     assert set(entries) == {'Bom','PackageInfo','Payload','Scripts'}
     info = ET.fromstring(entries['PackageInfo'])
-    assert info.attrib['version'] == '1.1.0' and info.attrib['install-location'] == '/'
+    assert info.attrib['version'] == json.loads(Path('package.json').read_text())['version'] and info.attrib['install-location'] == '/'
     files = cpio(entries['Payload'])
     base = 'Applications/Codex Account Manager.app/Contents/'
     plist = plistlib.loads(files[base+'Info.plist'][1])
     assert plist['LSUIElement'] is True
-    assert plist['CFBundleShortVersionString'] == '1.1.0'
+    assert plist['CFBundleShortVersionString'] == json.loads(Path('package.json').read_text())['version']
     executable = files[base+'MacOS/CodexAccountManager']
     assert executable[0] & 0o111
     expected_cpu = 0x0100000c if 'arm64' in filename else 0x01000007
@@ -56,5 +56,5 @@ for filename in sys.argv[1:]:
     assert '\r' not in postinstall
     assert entries['Bom'][:8] == b'BOMStore'
     assert not any(name.endswith(('.pdf', '.lnk', 'auth.json')) for name in files)
-    reports.append({'file':Path(filename).name,'result':'PASS','files':len(files),'architecture':'arm64' if 'arm64' in filename else 'x64','dockHidden':True,'runtimeExecutionTested':False})
+    reports.append({'file':Path(filename).name,'result':'PASS','files':len(files),'architecture':'arm64' if 'arm64' in filename else 'x64','dockHidden':True,'minimumMacOS':plist.get('LSMinimumSystemVersion'),'runtimeExecutionTested':False})
 print(json.dumps(reports, indent=2))

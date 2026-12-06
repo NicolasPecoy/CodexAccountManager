@@ -29,7 +29,7 @@ async function start(args) {
   await ps("Get-CimInstance Win32_Process -Filter \"Name = 'CodexAccountManager.exe'\" | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }");
   const command=await runValue();assert.equal(command,`"${executable}" --background`);
   let page=await start(['--background']);
-  await page.waitForFunction(async()=>(await window.accounts.getSettings()).value.startup.enabled);
+  await wait(async()=> (await page.evaluate(()=>window.accounts.getSettings())).value.startup.enabled, 'Installed app reports enabled startup from the named Run entry');
   const managerVisible=()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>w.getTitle()==='Codex Account Manager').isVisible());
   assert.equal(await managerVisible(),false);checks.push('Exact login command starts hidden without opening the manager');
   const state=await page.evaluate(()=>window.accounts.inspect());assert.equal(state.ok,true);assert.equal(state.value.installed,true);checks.push('Installed helpers discover real Codex without Node, Python or a .NET SDK');

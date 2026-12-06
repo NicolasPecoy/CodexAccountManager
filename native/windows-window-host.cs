@@ -7,7 +7,7 @@ using System.Threading;
 public static class AccountWindows {
   public struct Rect { public int Left, Top, Right, Bottom; }
   public class WindowInfo {
-    public string handle; public int pid; public bool visible; public bool minimized; public bool enabled; public bool responsive; public bool inputReady;
+    public string handle; public int pid; public bool visible; public bool minimized; public bool enabled; public bool responsive; public bool inputReady; public bool onScreen;
     public int x, y, width, height;
   }
   public class Snapshot {
@@ -28,6 +28,25 @@ public static class AccountWindows {
   [DllImport("user32.dll")] private static extern bool IsChild(IntPtr parent,IntPtr child);
   private struct GuiInfo { public int Size,Flags; public IntPtr Active,Focus,Capture,MenuOwner,MoveSize,Caret; public Rect CaretRect; }
   [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr handle, out Rect rect);
+  [DllImport("user32.dll")] private static extern IntPtr MonitorFromRect(ref Rect rect, uint flags);
+  [DllImport("user32.dll", CharSet=CharSet.Auto)] private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+  private struct MonitorInfo { public int Size; public Rect Monitor, Work; public uint Flags; }
+  private static Rect WorkArea(Rect rect) {
+    var info=new MonitorInfo(); info.Size=Marshal.SizeOf(typeof(MonitorInfo));
+    if(!GetMonitorInfo(MonitorFromRect(ref rect,2),ref info)) throw new Exception("Display work area is unavailable.");
+    return info.Work;
+  }
+  private static bool Reachable(Rect rect) {
+    var work=WorkArea(rect);
+    return Math.Min(rect.Right,work.Right)-Math.Max(rect.Left,work.Left)>=128 && rect.Top>=work.Top-8 && rect.Top+32<=work.Bottom;
+  }
+  private static void RecoverPosition(IntPtr handle) {
+    Rect rect; if(!GetWindowRect(handle,out rect) || Reachable(rect)) return;
+    var work=WorkArea(rect);
+    int width=Math.Min(Math.Max(rect.Right-rect.Left,400),work.Right-work.Left-16);
+    int height=Math.Min(Math.Max(rect.Bottom-rect.Top,300),work.Bottom-work.Top-16);
+    SetWindowPos(handle,IntPtr.Zero,work.Left+8,work.Top+8,width,height,0x0004|0x0010|0x4000);
+  }
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr handle, StringBuilder value, int length);
   [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr handle, uint flags);
@@ -65,7 +84,7 @@ public static class AccountWindows {
     bool focused=GetGUIThreadInfo(thread,ref gui) && (gui.Focus==handle || IsChild(handle,gui.Focus));
     bool enabled=IsWindowEnabled(handle);
     return new WindowInfo { handle=handle.ToInt64().ToString(), pid=Pid(handle), visible=IsWindowVisible(handle), minimized=IsIconic(handle), enabled=enabled, responsive=responsive,
-      inputReady=enabled && responsive && focused && GetForegroundWindow()==handle,
+      onScreen=Reachable(rect), inputReady=enabled && responsive && focused && GetForegroundWindow()==handle && Reachable(rect),
       x=rect.Left, y=rect.Top, width=rect.Right-rect.Left, height=rect.Bottom-rect.Top };
   }
   private static List<WindowInfo> Windows() {
@@ -90,7 +109,7 @@ public static class AccountWindows {
       if (!profilePids.Contains(pid)) throw new Exception("Unknown profile process.");
       RememberForeground();
       IntPtr previous;
-      if (lastWindows.TryGetValue(pid, out previous) && MainWindow(previous)) target=previous;
+      if (lastWindows.TryGetValue(pid, out previous) && MainWindow(previous) && IsWindowVisible(previous)) target=previous;
       if (target==IntPtr.Zero) foreach(var window in Windows()) if(window.pid==pid) {
         target=new IntPtr(long.Parse(window.handle)); if(window.visible) break;
       }
@@ -101,6 +120,7 @@ public static class AccountWindows {
     if(!IsWindowVisible(target)) throw new Exception("Account activation is still pending.");
     if(IsIconic(target)) ShowWindowAsync(target,9);
     for(int attempt=0;attempt<12;attempt++) {
+      RecoverPosition(target);
       BringWindowToTop(target); SetForegroundWindow(target);
       Thread.Sleep(75);
       var info=Info(target);

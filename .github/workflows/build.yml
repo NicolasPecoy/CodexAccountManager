@@ -16,9 +16,9 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run test:e2e
-      - run: npm run build:win
+      - run: npm run installer:win
         if: runner.os == 'Windows'
-      - run: npm run build:mac
+      - run: npm run installer:mac
         if: runner.os == 'macOS'
       - uses: actions/upload-artifact@v4
         with:

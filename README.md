@@ -14,11 +14,11 @@ Give recipients **one installer for their operating system**, from `dist/install
 
 | System | File |
 |---|---|
-| Windows 10/11 x64 | `CodexAccountManager-Setup-1.1.0-x64.exe` |
-| Mac Apple Silicon | `CodexAccountManager-1.1.0-mac-arm64.pkg` |
-| Mac Intel | `CodexAccountManager-1.1.0-mac-x64.pkg` |
+| Windows 10/11 x64 | `CodexAccountManager-Setup-1.1.1-x64.exe` |
+| Mac Apple Silicon | `CodexAccountManager-1.1.1-mac-arm64.pkg` |
+| Mac Intel | `CodexAccountManager-1.1.1-mac-x64.pkg` |
 
-See [DISTRIBUTION.md](DISTRIBUTION.md) for installation steps and Mac acceptance checks. Do not distribute profile folders, authentication files, the source tree, `.lnk` files, or the old portable ZIP/tar archives. `SHA256SUMS.txt` is optional for integrity checking. The installer contains Electron and all manager files. Recipients do not need Node.js, npm, Python, Docker, a .NET SDK, or PowerShell 7. Windows uses the built-in Windows PowerShell 5.1 / .NET Framework; it does not change execution policy. Managed computers must permit the bundled app and built-in commands.
+Installed copies automatically check the configured GitHub repository for new stable releases at startup and every six hours. Preferences includes an update toggle and manual check. Windows installs verified updates silently; macOS requires system installer authorization. See [DISTRIBUTION.md](DISTRIBUTION.md) for installation steps and Mac acceptance checks. Do not distribute profile folders, authentication files, the source tree, `.lnk` files, or the old portable ZIP/tar archives. `SHA256SUMS.txt` is optional for integrity checking. The installer contains Electron and all manager files. Recipients do not need Node.js, npm, Python, Docker, a .NET SDK, or PowerShell 7. Windows uses the built-in Windows PowerShell 5.1 / .NET Framework; it does not change execution policy. Managed computers must permit the bundled app and built-in commands.
 
 The official **Codex Desktop** app is a separate prerequisite. Sign in to each profile manually on first use. The unified Codex application named ChatGPT is supported; the separate consumer ChatGPT app is not supported by this profile mechanism.
 

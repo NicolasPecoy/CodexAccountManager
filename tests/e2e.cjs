@@ -15,7 +15,7 @@ async function changeLanguage(page, language, selector = '#language') {
 }
 async function assertTranslations(page, language) {
   const mismatches = await page.evaluate(({ dictionary }) => {
-    const dynamic = new Set(['breadcrumb', 'selected-title', 'selected-description', 'launch-text', 'home-path', 'data-path', 'status-work', 'status-personal', 'compact-work', 'compact-personal', 'profile-note', 'installation-title', 'installation-detail', 'shortcut', 'version', 'feedback', 'compact-feedback', 'settings-feedback', 'platform-label']);
+    const dynamic = new Set(['breadcrumb', 'selected-title', 'selected-description', 'launch-text', 'home-path', 'data-path', 'status-work', 'status-personal', 'compact-work', 'compact-personal', 'profile-note', 'installation-title', 'installation-detail', 'shortcut', 'version', 'feedback', 'compact-feedback', 'settings-feedback', 'platform-label', 'app-version']);
     const result = [];
     for (const element of document.querySelectorAll('[data-i18n], [data-i18n-aria], [data-i18n-title]')) {
       for (const [attribute, target] of [['data-i18n', 'textContent'], ['data-i18n-aria', 'aria-label'], ['data-i18n-title', 'title']]) {
@@ -101,6 +101,19 @@ async function check(page, expression, label) { await page.waitForFunction(expre
     await page.screenshot({ path: path.join(artifact, live ? 'windows-live-light.png' : 'ui-light.png') });
     await page.click('[data-view="settings"]');
     assert.equal(await page.locator('#settings-view').isVisible(), true);
+    if (!live) {
+    assert.equal(await page.locator('#start-at-login').isDisabled(),true);
+    await page.click('#auto-update');
+    await page.waitForFunction(async()=>!(await window.accounts.getSettings()).value.autoUpdate);
+    await page.click('#auto-update');
+    await page.waitForFunction(async()=>(await window.accounts.getSettings()).value.autoUpdate);
+    await page.click('#check-updates');
+    await page.waitForFunction(()=>document.querySelector('#update-status').textContent==='Install the app to enable updates.');
+    await changeLanguage(page,'es','#language-select');
+    assert.equal(await page.locator('#update-status').textContent(),'Instalá la aplicación para activar las actualizaciones.');
+    await changeLanguage(page,'en','#language-select');
+    notes.push('Update controls save through IPC, prevent development installs and translate update status');
+    }
     await page.selectOption('#theme-select', 'dark'); await check(page, () => !document.body.classList.contains('light'), 'Appearance settings save correctly');
     await page.click('#close-tray');
     await page.waitForFunction(async () => !(await window.accounts.getSettings()).value.closeToTray);

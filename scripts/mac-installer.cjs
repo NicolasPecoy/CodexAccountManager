@@ -5,6 +5,17 @@ const root = path.resolve(__dirname, '..');
 const { version } = require('../package.json');
 fs.mkdirSync(path.join(root, 'dist', 'installers'), { recursive: true });
 for (const arch of ['arm64', 'x64']) {
+  if(process.platform==='darwin') {
+    const temporary=fs.mkdtempSync(require('node:os').tmpdir()+'/cam-pkg-');
+    const payload=path.join(temporary,'payload','Applications');fs.mkdirSync(payload,{recursive:true});
+    const app=path.join(payload,'Codex Account Manager.app');
+    fs.cpSync(path.join(root,'dist',`Codex Account Manager-darwin-${arch}`,'Codex Account Manager.app'),app,{recursive:true,dereference:false,verbatimSymlinks:true});
+    fs.copyFileSync(path.join(root,'scripts','entitlements.mac.plist'),path.join(app,'Contents','Resources','entitlements.mac.plist'));
+    const scripts=path.join(temporary,'scripts');fs.mkdirSync(scripts);fs.copyFileSync(path.join(__dirname,'installer','mac-postinstall'),path.join(scripts,'postinstall'));fs.chmodSync(path.join(scripts,'postinstall'),0o755);
+    const result=spawnSync('/usr/bin/pkgbuild',['--root',path.join(temporary,'payload'),'--scripts',scripts,'--identifier',`local.codex-account-manager.${arch}`,'--version',version,'--install-location','/',path.join(root,'dist','installers',`CodexAccountManager-${version}-mac-${arch}.pkg`)],{stdio:'inherit'});
+    if(result.status!==0)throw Error('Native Mac installer creation failed.');
+    fs.rmSync(temporary,{recursive:true,force:true});continue;
+  }
   const result = spawnSync('docker', ['run', '--rm', '--mount', `type=bind,source=${root},target=/project`, '-e', `CAM_ARCH=${arch}`, '-e', `CAM_VERSION=${version}`, 'fleetdm/bomutils:latest', 'sh', '-ec', `
     apt-get update -qq && apt-get install -y -qq cpio >/dev/null
     mkdir -p /stage/payload/Applications /stage/pkg/Scripts

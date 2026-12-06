@@ -2,7 +2,14 @@ const $ = selector => document.querySelector(selector);
 const { translate, errorKey, normalizeLanguage } = window.CAMI18n;
 let selected = 'work', state, busy = false, currentView = 'accounts';
 let preferences = { theme: 'dark', closeToTray: true, autoCompanion: false, language: 'en' };
-let feedbackMessage = null, settingsError = null;
+let feedbackMessage = null, settingsError = null, updateState = {status:'idle'};
+function renderUpdates() {
+  const key='update.'+updateState.status;
+  $('#update-status').setAttribute('data-i18n',key);
+  $('#update-status').textContent=t(key);
+  $('#app-version').textContent=updateState.version || '';
+  $('#check-updates').disabled=['checking','downloading','installing'].includes(updateState.status);
+}
 const t = (key, parameters) => translate(preferences.language, key, parameters);
 function renderFeedback() {
   for (const id of ['#feedback']) {
@@ -26,6 +33,7 @@ function translateUI() {
   document.querySelectorAll('.language-select').forEach(select => select.value = preferences.language);
   $('#breadcrumb').textContent = t(currentView === 'settings' ? 'preferences' : 'accounts');
   renderFeedback();
+  renderUpdates();
   render();
 }
 function shortPath(value) { return (value || t('unavailable')).replace(/^C:\\Users\\[^\\]+/i, '~').replace(/^\/Users\/[^/]+/, '~'); }
@@ -85,6 +93,7 @@ function applyPreferences() {
   document.body.classList.toggle('light', preferences.theme === 'light');
   $('#theme-select').value = preferences.theme;
   $('#close-tray').checked = preferences.closeToTray;
+  $('#auto-update').checked = preferences.autoUpdate !== false;
   $('#start-at-login').checked = preferences.startup?.enabled || false;
   $('#start-at-login').disabled = !preferences.startup?.available;
   $('#startup-status').setAttribute('data-i18n', !preferences.startup?.available ? 'startupInstall' : preferences.startup.enabled ? 'startupEnabled' : 'startupDisabled');
@@ -110,6 +119,9 @@ document.querySelectorAll('.language-select').forEach(select => select.addEventL
 $('#launch').addEventListener('click', () => openProfile()); $('#refresh').addEventListener('click', refresh);
 $('#theme').addEventListener('click', () => savePreferences({ ...preferences, theme: preferences.theme === 'dark' ? 'light' : 'dark' }));
 $('#theme-select').addEventListener('change', event => savePreferences({ ...preferences, theme: event.target.value }));
+$('#auto-update').addEventListener('change', event => savePreferences({ ...preferences, autoUpdate:event.target.checked }));
+$('#check-updates').addEventListener('click', async () => { const result=await window.accounts.checkUpdates(); if(result.ok) {updateState=result.value;renderUpdates();} });
+window.accounts.onUpdates(value => {updateState=value;renderUpdates();});
 $('#start-at-login').addEventListener('change', event => savePreferences({ ...preferences, startAtLogin: event.target.checked, updateStartup: true }));
 $('#close-tray').addEventListener('change', event => savePreferences({ ...preferences, closeToTray: event.target.checked }));
 $('#auto-companion').addEventListener('change', event => savePreferences({ ...preferences, autoCompanion: event.target.checked }));
@@ -126,5 +138,6 @@ document.addEventListener('keydown', event => {
 (async () => {
   try { const result = await window.accounts.getSettings(); if (!result.ok) throw result; preferences = result.value; }
   catch (error) { settingsError = errorKey(error.code, 'settingsFailed'); }
+  const updates=await window.accounts.getUpdates(); if(updates.ok) updateState=updates.value;
   applyPreferences(); await refresh();
 })();
