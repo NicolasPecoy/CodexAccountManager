@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+app='/Applications/Codex Account Manager.app'
+/usr/bin/codesign --force --deep --sign - --entitlements "$app/Contents/Resources/entitlements.mac.plist" "$app"
+/usr/bin/codesign --verify --deep --strict "$app"
+user=$(/usr/bin/stat -f '%Su' /dev/console)
+if [ "$user" != root ] && [ "$user" != loginwindow ] && [ -n "$user" ]; then
+  uid=$(/usr/bin/id -u "$user")
+  /bin/launchctl asuser "$uid" /usr/bin/sudo -u "$user" /usr/bin/open -a "$app" --args --background
+fi
+exit 0

@@ -1,0 +1,2 @@
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class WindowStyles { [DllImport("user32.dll",EntryPoint="GetWindowLongPtrW")] public static extern IntPtr Get(IntPtr h,int index); }'
+foreach ($handle in @(199532,199538,394072)) { $style=[WindowStyles]::Get([IntPtr]$handle,-20).ToInt64(); [pscustomobject]@{Handle=$handle;ExtendedStyle=('{0:X}' -f $style);MousePassthrough=[bool]($style -band 0x20);NoActivate=[bool]($style -band 0x08000000)} | ConvertTo-Json -Compress }

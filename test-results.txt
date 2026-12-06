@@ -1,0 +1,10 @@
+Codex Account Manager - 2026-12-06
+Logic/session/i18n tests: 24/24 PASS
+Renderer UI tests: 20 checks PASS
+Native mouse/keyboard round trip in local Chromium hosts: PASS
+Packaged real-account suite: 29 checks PASS
+Hidden windows restored through the app activation handler
+Transparent/tool windows excluded; no cross-process owner or AttachThreadInput
+User confirmed personal Codex accepts typing and clicks after activation fix
+macOS builds refreshed; execution on a Mac remains PENDING
+See VERIFICATION.md and artifacts/*.json

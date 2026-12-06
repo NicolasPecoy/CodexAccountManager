@@ -1,0 +1,20 @@
+appId: local.codex-account-manager
+productName: Codex Account Manager
+executableName: CodexAccountManager
+directories:
+  output: dist/installers
+  buildResources: scripts/installer
+win:
+  target: nsis
+  signAndEditExecutable: false
+  artifactName: CodexAccountManager-Setup-${version}-${arch}.exe
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  deleteAppDataOnUninstall: false
+  runAfterFinish: false
+  include: scripts/installer/windows.nsh

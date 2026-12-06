@@ -1,0 +1,27 @@
+{
+  "name": "codex-account-manager",
+  "version": "1.1.0",
+  "description": "Selector de perfiles de Codex para Windows y macOS",
+  "main": "src/main.cjs",
+  "private": true,
+  "author": "Codex Account Manager",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/core.test.cjs tests/i18n.test.cjs tests/session.test.cjs tests/startup.test.cjs",
+    "test:e2e": "node tests/e2e.cjs",
+    "test:e2e:live": "node tests/switch-live.cjs",
+    "build": "node scripts/build.cjs",
+    "build:win": "node scripts/build.cjs win32 x64",
+    "build:mac": "node scripts/build.cjs darwin arm64 x64",
+    "check": "node --check src/main.cjs && node --check src/core.cjs && node --check src/preload.cjs && node --check src/renderer.js && node --check src/i18n.js",
+    "installer:win": "npm run build:win && electron-builder --prepackaged \"dist/Codex Account Manager-win32-x64\" --win nsis --x64 --config scripts/electron-builder.yml",
+    "installer:mac": "npm run build:mac && node scripts/mac-installer.cjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "playwright": "1.58.2"
+  }
+}
