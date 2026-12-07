@@ -1,10 +1,10 @@
-# Codex Account Manager 1.1.1 — distribution
+# Codex Account Manager 1.1.2 — distribution
 
 Share exactly one of these installers with each recipient:
 
-- Windows x64: **CodexAccountManager-Setup-1.1.1-x64.exe**
-- Mac Apple Silicon (M series): **CodexAccountManager-1.1.1-mac-arm64.pkg**
-- Mac Intel: **CodexAccountManager-1.1.1-mac-x64.pkg**
+- Windows x64: **CodexAccountManager-Setup-1.1.2-x64.exe**
+- Mac Apple Silicon (M series): **CodexAccountManager-1.1.2-mac-arm64.pkg**
+- Mac Intel: **CodexAccountManager-1.1.2-mac-x64.pkg**
 
 The files are in `dist/installers/`. `SHA256SUMS.txt` is optional. All three installers include the app and Electron runtime. An internet connection is not needed to install the manager. Node.js, npm, Python, Docker, .NET SDK and developer tools are not required on recipient computers. Windows uses the OS-bundled Windows PowerShell 5.1 and .NET Framework. The official Codex app, internet access for Codex and the recipient's own accounts are separate prerequisites. Never send your profile directories, auth.json files or account data.
 
@@ -44,6 +44,6 @@ The installed app checks `https://github.com/NicolasPecoy/CodexAccountManager` 3
 
 Windows updates run silently in the existing per-user installation folder. Mac updates start the system installer through a macOS administrator authorization prompt; that OS approval cannot be made silent by this user-level app. If authorization is canceled, open the installed manager again. Never change macOS security settings to make unattended installation possible.
 
-At preparation time the public GitHub release endpoint returned 404. The repository must be publicly readable and have a published stable release before recipients can update without GitHub credentials. No private token is embedded in the app. The Windows upgrade pipeline was tested using a controlled release response and a real 1.1.0 → 1.1.1 installer upgrade; a live download from a published release remains unverified.
+At preparation time the public GitHub release endpoint returned 404. The repository must be publicly readable and have a published stable release before recipients can update without GitHub credentials. No private token is embedded in the app. The Windows upgrade pipeline was tested using a controlled release response and a real 1.1.0 → 1.1.2 installer upgrade; a live download from a published release remains unverified.
 
 To publish future updates, change package.json/package-lock.json version together, update RELEASE_NOTES.md, commit the source, and push the matching `vX.Y.Z` tag. `.github/workflows/release.yml` builds the three installers, runs the release checks and creates checksums. It uploads all four assets to a draft, then automatically publishes the stable release after the uploads succeed. A failed run leaves the release unpublished and can retry an existing draft. Published versions are not overwritten; use a new version tag for subsequent changes. The updater ignores newer releases whose matching installer or checksum is missing. The release workflow has been prepared locally; its first tagged run remains pending.

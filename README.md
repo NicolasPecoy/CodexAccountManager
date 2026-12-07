@@ -14,9 +14,9 @@ Give recipients **one installer for their operating system**, from `dist/install
 
 | System | File |
 |---|---|
-| Windows 10/11 x64 | `CodexAccountManager-Setup-1.1.1-x64.exe` |
-| Mac Apple Silicon | `CodexAccountManager-1.1.1-mac-arm64.pkg` |
-| Mac Intel | `CodexAccountManager-1.1.1-mac-x64.pkg` |
+| Windows 10/11 x64 | `CodexAccountManager-Setup-1.1.2-x64.exe` |
+| Mac Apple Silicon | `CodexAccountManager-1.1.2-mac-arm64.pkg` |
+| Mac Intel | `CodexAccountManager-1.1.2-mac-x64.pkg` |
 
 Installed copies automatically check the configured GitHub repository for new stable releases at startup and every six hours. Preferences includes an update toggle and manual check. Windows installs verified updates silently; macOS requires system installer authorization. See [DISTRIBUTION.md](DISTRIBUTION.md) for installation steps and Mac acceptance checks. Do not distribute profile folders, authentication files, the source tree, `.lnk` files, or the old portable ZIP/tar archives. `SHA256SUMS.txt` is optional for integrity checking. The installer contains Electron and all manager files. Recipients do not need Node.js, npm, Python, Docker, a .NET SDK, or PowerShell 7. Windows uses the built-in Windows PowerShell 5.1 / .NET Framework; it does not change execution policy. Managed computers must permit the bundled app and built-in commands.
 
@@ -83,3 +83,11 @@ La compilación macOS desde Windows usa Docker Desktop con contenedores Linux pa
 Los resultados y capturas están en `artifacts/`. La verificación detallada está en `VERIFICATION.md`. `manager.py` se conserva como entrada de compatibilidad y abre la nueva aplicación; ya no muestra Tkinter.
 
 La prueba interactiva `node tests/input-probe.cjs` crea dos ventanas locales de Chromium y usa el mismo controlador nativo. Computer Use introduce texto y hace clics reales en Work → Personal → Work; no envía mensajes ni accede a las cuentas del usuario. Evidencia: `artifacts/native-input.json`.
+
+## Landing page / GitHub Pages
+
+The static landing page lives in `website/`, with real app screenshots, English/Spanish copy, setup instructions, platform-specific release downloads and compatibility details. Download buttons resolve the latest public stable GitHub release; before a release exists or when the API is unavailable, they link to the Releases page without claiming an installer is available.
+
+GitHub Pages is configured for **GitHub Actions**. Pushing `main` runs `.github/workflows/pages.yml`, tests the site and deploys it to https://nicolaspecoy.github.io/CodexAccountManager/ . The first deployment requires these new files to be pushed. See [PAGES.md](PAGES.md) for setup and local preview.
+
+Windows packaging uses `--publish never`. This prevents Electron Builder from attempting implicit publishing when GitHub Actions checks out a version tag. Only the final release job receives a publishing token; packaging itself requires no GH_TOKEN.

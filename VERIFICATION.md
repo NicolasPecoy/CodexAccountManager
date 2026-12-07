@@ -57,3 +57,9 @@ The updated real-profile suite checks native input readiness after activation an
 - Installers lack distribution code-signing/notarization certificates. Windows may show unknown publisher; macOS may require explicit approval. No Gatekeeper, quarantine or OS execution-policy settings are weakened. The app's Mac update invokes the authorized system installer and may prompt for administrator authorization.
 
 Final checks: 33 logic/translation/session/startup/updater tests and 21 UI checks passed. The final installed Windows 1.1.1 copy also passed 33 live switching checks, including off-screen recovery. Windows install/uninstall/reinstall/startup checks passed; a reboot was not performed. Mac runtime declares macOS 13.0 minimum. Distribution files and final SHA-256 checksums are copied to dist/share/1.1.1.
+
+## Version 1.1.2 — tagged release packaging and landing page
+
+The failed Windows GitHub Actions job built the NSIS installer successfully, then Electron Builder implicitly attempted publishing because it detected a version tag. The packaging command now explicitly passes `--publish never`. A local build with CI=true, GITHUB_REF=refs/tags/v1.1.2 and no GH_TOKEN completed successfully; publishing remains confined to the final workflow job with its repository token.
+
+The new GitHub Pages site uses actual app screenshots with test profiles and contains English/Spanish copy, platform downloads, setup tabs and compatibility answers. Twelve browser checks passed, including exact latest-release asset URLs, mobile widths down to 320px, loading every image, language persistence, keyboard tab navigation, missing-release fallback and offline behavior. Evidence: artifacts/landing-tests.json and landing-1440.png / landing-390.png. The live GitHub Pages source was saved as GitHub Actions in repository settings. Deployment and the new release remain pending the user's push of this commit and v1.1.2.

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Switch between work and personal Codex accounts from an attached toolbar. A desktop utility for Windows and Mac, with automatic startup and English/Spanish support.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Codex Account Manager">
+  <meta property="og:description" content="Your work account. Your personal account. One easy switch.">
+  <meta property="og:image" content="https://nicolaspecoy.github.io/CodexAccountManager/assets/manager-dark.png">
+  <title>Codex Account Manager — Work and personal, within reach</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-text="skip">Skip to content</a>
+  <header class="header wrap">
+    <a class="brand" href="#" aria-label="Codex Account Manager home"><img src="assets/icon.svg" width="32" height="32" alt=""><span>Codex<br><b>Account Manager</b></span></a>
+    <nav aria-label="Main navigation" data-label="navigation">
+      <a href="#how-it-works" data-text="navHow">How it works</a><a href="#setup" data-text="navSetup">Setup</a><a href="#questions" data-text="navFaq">FAQ</a>
+      <a href="https://github.com/NicolasPecoy/CodexAccountManager" data-text="source">GitHub</a>
+      <label class="language"><span class="sr-only" data-text="language">Language</span><select id="language"><option value="en">English</option><option value="es">Español</option></select></label>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow" data-text="eyebrow">An independent utility for Codex Desktop</p>
+        <h1><span data-text="heroWork">Work account.</span><span data-text="heroPersonal">Personal account.</span><span class="blue" data-text="heroSwitch">One easy switch.</span></h1>
+        <p class="lead" data-text="intro">Keep both accounts open. Move between their windows with a small toolbar that stays with Codex.</p>
+        <div class="hero-actions"><a class="button primary" href="#downloads" data-text="getApp">Get the app</a><a class="text-link" href="#setup" data-text="seeSetup">See the setup guide</a></div>
+        <p class="small muted" data-text="bundled">Windows and Mac. Runtime included. Official Codex required.</p>
+      </div>
+      <figure class="product-preview">
+        <div class="preview-controls"><span data-text="preview">Inside the app</span><div class="segmented" role="group" aria-label="Screenshot theme" data-label="screenshotTheme"><button data-theme="dark" aria-pressed="true" data-text="dark">Dark</button><button data-theme="light" aria-pressed="false" data-text="light">Light</button></div></div>
+        <div class="screenshot-frame"><img id="manager-image" src="assets/manager-dark.png" width="1124" height="821" alt="Codex Account Manager showing work and personal account controls in dark mode" fetchpriority="high"></div>
+        <figcaption><span data-text="previewCaption">Actual app interface, shown with test profiles.</span><span class="preview-index" aria-hidden="true">EN / ES</span></figcaption>
+      </figure>
+    </section>
+    <div class="compatibility wrap"><span>Windows 10 / 11 · x64</span><span>macOS 13+ · Apple Silicon / Intel</span><span data-text="background">Tray or menu bar. No taskbar or Dock icon.</span></div>
+    <section class="how wrap section" id="how-it-works">
+      <div class="section-title"><p class="eyebrow" data-text="howEyebrow">Two profiles. One installation.</p><h2 data-text="howTitle">Your accounts stay open.<br>You choose what’s in front.</h2></div>
+      <div class="how-grid">
+        <div class="explanation"><h3 data-text="originalTitle">Keep your usual setup</h3><p data-text="originalBody">Work opens your existing Codex profile. Personal gets its own settings, history, and desktop data folders. Sign in to that profile once with your other account.</p><h3 data-text="switchTitle">Switch from the window</h3><p data-text="switchBody">The attached toolbar follows the active Codex window. Choose Work or Personal to bring that account’s window forward. Both sessions stay open.</p></div>
+        <figure class="toolbar-figure"><div class="toolbar-stage"><span class="window-caption" data-text="windowCaption">Alongside your active Codex window</span><img src="assets/switcher.png" width="300" height="34" loading="lazy" alt="Account switching toolbar with Work, Personal, and manage accounts buttons" data-alt="toolbarAlt"><div class="window-lines" aria-hidden="true"><span></span><span></span><span></span></div></div><figcaption data-text="toolbarCaption">The real toolbar. It follows the window without modifying Codex.</figcaption></figure>
+      </div>
+      <div class="benefits"><div><h3 data-text="backgroundTitle">Ready when you are</h3><p data-text="backgroundBody">Starts quietly at login. Close the manager and keep switching from the tray, menu bar, or attached toolbar.</p></div><div><h3 data-text="languageTitle">English or Español</h3><p data-text="languageBody">English comes first. Change the language in Preferences; the manager, menus, and toolbar update together.</p></div><div><h3 data-text="updatesTitle">Updates from GitHub</h3><p data-text="updatesBody">Checks at startup and every six hours. Verifies the installer checksum before an update. macOS may request authorization.</p></div></div>
+    </section>
+    <section class="download-section" id="downloads"><div class="wrap section">
+      <div class="section-title"><p class="eyebrow" data-text="downloadEyebrow">Choose your computer</p><h2 data-text="downloadTitle">A small addition<br>to your daily setup.</h2><p id="release-status" class="muted" role="status" data-text="releaseChecking">Checking GitHub Releases…</p></div>
+      <div class="downloads">
+        <article><svg width="38" height="38" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 4h12v11H3zm14 0h12v11H17zM3 17h12v11H3zm14 0h12v11H17z"/></svg><h3>Windows</h3><p>Windows 10 / 11 · x64</p><a class="button download" data-download="win32-x64" href="https://github.com/NicolasPecoy/CodexAccountManager/releases" data-text="viewDownloads">View downloads</a><p class="small muted" data-text="windowsDownload">EXE installer · No administrator installation required</p></article>
+        <article><span class="chip" aria-hidden="true">M</span><h3>Mac · Apple Silicon</h3><p>macOS 13+ · M series</p><a class="button download" data-download="darwin-arm64" href="https://github.com/NicolasPecoy/CodexAccountManager/releases" data-text="viewDownloads">View downloads</a><p class="small muted" data-text="macDownload">PKG installer · System authorization required</p></article>
+        <article><span class="chip" aria-hidden="true">Intel</span><h3>Mac · Intel</h3><p>macOS 13+ · x64</p><a class="button download" data-download="darwin-x64" href="https://github.com/NicolasPecoy/CodexAccountManager/releases" data-text="viewDownloads">View downloads</a><p class="small muted" data-text="macDownload">PKG installer · System authorization required</p></article>
+      </div>
+      <div class="download-notes"><p data-text="runtime">Each installer includes Electron and the manager. You don’t need Node.js, Python, Docker, or developer tools.</p><p data-text="releaseNote">Development builds: Windows may show an unknown publisher warning. Mac packages are not notarized; native Mac testing is still pending.</p><a id="checksums" href="https://github.com/NicolasPecoy/CodexAccountManager/releases" data-text="releaseFiles">Release notes and checksums</a></div>
+    </div></section>
+    <section class="setup wrap section" id="setup">
+      <div class="setup-intro"><p class="eyebrow" data-text="setupEyebrow">From download to your first switch</p><h2 data-text="setupTitle">Set it up once.<br>Keep both accounts handy.</h2><p data-text="setupIntro">Use the official app for sign-in. The manager never asks for your password or copies your authentication files.</p><a class="text-link" href="https://developers.openai.com/codex/app/" data-text="officialApp">Get official Codex Desktop</a></div>
+      <div class="setup-instructions"><div class="setup-tabs" role="tablist" aria-label="Installation platform" data-label="installationPlatform"><button id="tab-windows" role="tab" aria-selected="true" aria-controls="setup-windows" data-platform="windows">Windows</button><button id="tab-mac" role="tab" aria-selected="false" aria-controls="setup-mac" data-platform="mac" tabindex="-1">macOS</button></div>
+        <div id="setup-windows" role="tabpanel" aria-labelledby="tab-windows"><ol><li><h3 data-text="winStep1Title">Install Codex, then the manager</h3><p data-text="winStep1">Install official Codex Desktop from Microsoft Store. Download and run the Windows manager installer. It starts in your system tray.</p></li><li><h3 data-text="winStep2Title">Sign in to Personal</h3><p data-text="winStep2">Open the manager from the tray or Start menu. Choose Personal and sign in manually to your other account in the Codex window that opens.</p></li><li><h3 data-text="winStep3Title">Switch and keep working</h3><p data-text="winStep3">Choose Work or Personal in the attached toolbar. Closing the manager keeps it running. In Preferences, check Start at login and Attach account switcher to Codex.</p></li></ol></div>
+        <div id="setup-mac" role="tabpanel" aria-labelledby="tab-mac" hidden><ol><li><h3 data-text="macStep1Title">Choose the right Mac installer</h3><p data-text="macStep1">Install official Codex in Applications. Choose Apple Silicon for M series chips, or Intel for Intel Macs. Run the PKG and approve the system installer prompt.</p></li><li><h3 data-text="macStep2Title">Open from the menu bar</h3><p data-text="macStep2">The manager installs in Applications and starts in the menu bar, without a Dock icon. If it does not start, open Codex Account Manager from Applications once.</p></li><li><h3 data-text="macStep3Title">Sign in and check startup</h3><p data-text="macStep3">Open Personal and sign in manually. Enable Start at login in Preferences. Verify both accounts accept clicks and typing; native Mac behavior is still awaiting user testing.</p></li></ol><p class="setup-notice" data-text="macApproval">These Mac builds are not notarized. If macOS blocks opening, review the message in System Settings → Privacy & Security. Do not disable Gatekeeper.</p></div>
+      </div>
+    </section>
+    <section class="faq wrap section" id="questions"><div class="section-title"><p class="eyebrow" data-text="faqEyebrow">A few useful details</p><h2 data-text="faqTitle">Before you install.</h2></div><div class="questions">
+      <details><summary data-text="faq1Title">Does this work with ChatGPT Desktop?</summary><p data-text="faq1">It supports Codex Desktop, including the unified Codex app whose window is named ChatGPT. The separate consumer ChatGPT desktop app does not expose this profile mechanism and is not supported.</p></details>
+      <details><summary data-text="faq2Title">Does it move a chat between accounts?</summary><p data-text="faq2">No. Switching activates that account’s own window. Both processes and sessions stay open; chats remain in their original account.</p></details>
+      <details><summary data-text="faq3Title">Are the two profiles completely isolated?</summary><p data-text="faq3">Personal uses separate configuration and desktop data folders. Global user skills and files on your computer can still be shared. For a security boundary, use separate operating system users.</p></details>
+      <details><summary data-text="faq4Title">Where is the manager after I close it?</summary><p data-text="faq4">In the Windows tray (sometimes in the overflow menu) or the Mac menu bar. Click the icon to reopen it. Use Quit manager to stop it until your next login. New Codex processes may take about eight seconds to detect.</p></details>
+      <details><summary data-text="faq5Title">What happens when I uninstall?</summary><p data-text="faq5">Windows uninstall removes the app and startup registration, and preserves account folders and preferences. On Mac, first disable Start at login in Preferences, quit from the menu bar, then remove the app from Applications.</p></details>
+    </div></section>
+  </main>
+  <footer class="wrap footer"><div class="brand"><img src="assets/icon.svg" width="30" height="30" alt=""><span>Codex Account Manager</span></div><p data-text="independent">An independent project. Not affiliated with OpenAI.</p><a href="https://github.com/NicolasPecoy/CodexAccountManager/issues" data-text="reportIssue">Report an issue</a></footer>
+</body>
+</html>

@@ -1,3 +1,7 @@
+Windows packaging now explicitly disables Electron Builder publishing. This fixes tagged GitHub Actions builds failing with a missing GH_TOKEN; the final release job alone uploads and publishes installers.
+
+A GitHub Pages landing page introduces the app, shows real interface screenshots, links to the latest published installers, and explains Windows and Mac setup in English and Spanish.
+
 Account switching now recovers hidden, minimized, and off-screen Codex windows while preserving both account processes and independent input queues.
 
 - Start quietly at login and keep the switcher available from the Windows tray or macOS menu bar, without a taskbar or Dock icon.
