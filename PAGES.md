@@ -31,4 +31,12 @@ npx playwright install chromium
 npm run test:site
 ```
 
-The browser test covers exact release asset links, loaded screenshots, theme previews, English/Spanish persistence, keyboard-accessible setup tabs, FAQ expansion, desktop/tablet/mobile layouts, reduced motion, missing releases and offline/API failures. API responses in these tests are controlled fixtures; live Pages deployment and live download availability must be confirmed after pushing.
+The browser test covers exact release asset links, loaded screenshots, theme previews, English/Spanish persistence, keyboard-accessible setup tabs, FAQ expansion, desktop/tablet/mobile layouts, reduced motion, missing releases and offline/API failures. It also checks comment loading, pagination, refresh, translations, rate-limit fallback and safe rendering of untrusted text. API responses in these tests are controlled fixtures; live Pages deployment and live download availability must be confirmed after pushing.
+
+## Public comments
+
+The landing page's Comments section reads the public [website discussion thread](https://github.com/NicolasPecoy/CodexAccountManager/issues/1) using GitHub's public issue-comments API. No API token, extra GitHub App installation, or server is required. Visitors can read comments on the landing page; Leave a comment on GitHub opens the thread in a new tab, where a GitHub account is required to post. Posting takes place on GitHub, not in an embedded form.
+
+Comments load when the section becomes visible. Refresh comments reloads the thread; Load more retrieves the next 20 entries when available. Public text is inserted as text, never executable HTML. Existing comments remain visible if a refresh fails or the API is rate-limited, and the direct discussion link remains available. Returning to the page refreshes comments if the last load was over 30 seconds ago. Controls and dates follow the page's English/Spanish selection; visitors' comment text stays in its original language.
+
+Moderate, edit, or delete comments through the GitHub thread using your normal GitHub permissions. Keep the thread open and unlocked so visitors can post. Deleted comments disappear on the next refresh. No sample comments are posted to the live thread by the browser tests.

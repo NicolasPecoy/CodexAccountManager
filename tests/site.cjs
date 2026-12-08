@@ -12,7 +12,17 @@ const checks=[];
     const context=await browser.newContext({viewport:{width:1440,height:1000}});
     const files=['CodexAccountManager-Setup-1.1.2-x64.exe','CodexAccountManager-1.1.2-mac-arm64.pkg','CodexAccountManager-1.1.2-mac-x64.pkg','SHA256SUMS.txt'];
     const release={tag_name:'v1.1.2',assets:files.map(name=>({name,browser_download_url:`https://github.com/NicolasPecoy/CodexAccountManager/releases/download/v1.1.2/${name}`}))};
-    await context.route('https://api.github.com/**',route=>route.fulfill({json:release}));
+    let commentMode='empty';
+    const unsafeText='Example feedback\n<img src=x onerror="window.commentsXss=true">';
+    const exampleComment={id:101,user:{login:'test-user'},body_text:unsafeText,created_at:'2026-12-08T12:00:00Z',html_url:'javascript:alert(1)'};
+    await context.route('https://api.github.com/**',route=>{
+      const url=route.request().url();
+      if(!url.includes('/issues/1/comments'))return route.fulfill({json:release});
+      if(commentMode==='error')return route.fulfill({status:403,json:{message:'Rate limit exceeded'}});
+      if(commentMode==='empty')return route.fulfill({json:[]});
+      const second=new URL(url).searchParams.get('page')==='2';
+      return route.fulfill({json:second?[{...exampleComment,id:102,body_text:'Second page comment'}]:[exampleComment],headers:second?{}:{'Access-Control-Expose-Headers':'Link',Link:'<https://api.github.com/repos/NicolasPecoy/CodexAccountManager/issues/1/comments?per_page=20&page=2>; rel="next"'}});
+    });
     const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.goto(url);await page.getByText('Latest stable release: v1.1.2',{exact:true}).waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'),'en');checks.push('English is the default');
@@ -30,13 +40,35 @@ const checks=[];
     await page.selectOption('#language','en');
     await page.locator('summary').first().click();assert.equal(await page.locator('details').first().getAttribute('open'),'');checks.push('Compatibility and setup FAQ can be expanded');
     await page.locator('summary').first().click();
+    await page.locator('#comments').scrollIntoViewIfNeeded();
+    await page.getByText('No comments yet. Be the first to share your feedback.',{exact:true}).waitFor();
+    assert.equal(await page.getByRole('link',{name:'Leave a comment on GitHub',exact:true}).getAttribute('href'),'https://github.com/NicolasPecoy/CodexAccountManager/issues/1#new_comment_field');
+    checks.push('Comments load only when visible and provide the real GitHub posting thread and empty state');
+    commentMode='populated';await page.locator('#comments-refresh').click();await page.locator('.comment').first().waitFor();
+    assert.equal(await page.locator('.comment-body').first().textContent(),unsafeText);
+    assert.equal(await page.locator('#comments-list img').count(),0);assert.equal(await page.evaluate(()=>window.commentsXss),undefined);
+    assert.equal(await page.locator('.comment-link').first().getAttribute('href'),'https://github.com/NicolasPecoy/CodexAccountManager/issues/1#issuecomment-101');
+    checks.push('Public comments render as plain text and cannot inject HTML, scripts or unsafe links');
+    await page.locator('#comments-more').click();await page.waitForFunction(()=>document.querySelectorAll('.comment').length===2);
+    assert.equal(await page.locator('#comments-more').isVisible(),false);checks.push('Load more appends the next page without losing existing comments');
+    await page.selectOption('#language','es');assert.equal(await page.locator('#comments-title').textContent(),'Sumate a la conversación.');assert.equal(await page.locator('.comment-link').first().textContent(),'Ver comentario en GitHub');
+    checks.push('Comment controls and loaded comment metadata switch to Spanish');
+    commentMode='error';await page.locator('#comments-refresh').click();await page.getByText('No se pudieron cargar los comentarios aquí.',{exact:false}).waitFor();assert.equal(await page.locator('.comment').count(),2);
+    checks.push('API/rate-limit failures preserve loaded comments and keep the GitHub posting link available');
+    commentMode='empty';await page.locator('#comments-refresh').click();await page.getByText('Todavía no hay comentarios.',{exact:false}).waitFor();
+    await page.selectOption('#language','en');
     await fs.mkdir(path.join(__dirname,'..','artifacts'),{recursive:true});
-    for(const width of [1440,1024,768,390,320]){
+    for(const language of ['en','es'])for(const width of [1440,1024,768,390,320]){
+      await page.selectOption('#language',language);
       await page.setViewportSize({width,height:1000});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Horizontal overflow at ${width}px`);
-      if([1440,390].includes(width))await page.screenshot({path:path.join(__dirname,'..','artifacts',`landing-${width}.png`),fullPage:true});
+      if(language==='en'&&[1440,390].includes(width)){
+        await page.screenshot({path:path.join(__dirname,'..','artifacts',`landing-${width}.png`),fullPage:true});
+        await page.locator('#comments').screenshot({path:path.join(__dirname,'..','artifacts',`comments-${width}.png`)});
+      }
     }
     checks.push('No horizontal overflow at desktop, tablet and 320px/390px mobile widths');
+    await page.selectOption('#language','en');
     await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('html').evaluate(element=>getComputedStyle(element).scrollBehavior),'auto');checks.push('Reduced motion and visible keyboard focus are supported');
     await context.unroute('https://api.github.com/**');await context.route('https://api.github.com/**',route=>route.fulfill({status:404,json:{message:'Not Found'}}));
     await page.goto(url);await page.getByText('Installers are being prepared.',{exact:false}).waitFor();for(const button of await page.locator('[data-download]').all())assert.equal(await button.getAttribute('href'),'https://github.com/NicolasPecoy/CodexAccountManager/releases');checks.push('No published release shows an accurate message and working release-page fallback links');

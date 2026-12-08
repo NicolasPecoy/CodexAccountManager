@@ -7,7 +7,8 @@ Object.assign(en, {
   downloadWindows: 'Download for Windows', downloadMac: 'Download for Mac'
 });
 const es = {
-  skip:'Ir al contenido', navigation:'Navegación principal', navHow:'Cómo funciona', navSetup:'Instalación', navFaq:'Preguntas', source:'GitHub', language:'Idioma',
+  skip:'Ir al contenido', navigation:'Navegación principal', navHow:'Cómo funciona', navSetup:'Instalación', navFaq:'Preguntas', navComments:'Comentarios', source:'GitHub', language:'Idioma',
+  commentsEyebrow:'Opiniones de la comunidad', commentsTitle:'Sumate a la conversación.', commentsIntro:'Compartí un consejo de instalación, hacé una pregunta o contanos cómo te funciona la app.', commentsPost:'Dejar un comentario en GitHub', commentsPublic:'Los comentarios son públicos. Necesitás una cuenta de GitHub para publicar; cualquiera puede leerlos aquí.', commentsThread:'Ver la conversación completa', commentsRefresh:'Actualizar comentarios', commentsMore:'Cargar más comentarios',
   eyebrow:'Una herramienta independiente para Codex Desktop', heroWork:'Cuenta laboral.', heroPersonal:'Cuenta personal.', heroSwitch:'Un cambio fácil.',
   intro:'Mantené ambas cuentas abiertas. Cambiá entre sus ventanas con una pequeña barra que acompaña a Codex.', getApp:'Descargar la app', seeSetup:'Ver cómo instalar', bundled:'Windows y Mac. Incluye el entorno de ejecución. Requiere Codex oficial.',
   preview:'Dentro de la app', screenshotTheme:'Tema de la captura', dark:'Oscuro', light:'Claro', previewCaption:'Interfaz real de la app con perfiles de prueba.',
@@ -67,6 +68,7 @@ function translatePage() {
   document.querySelectorAll('[data-alt]').forEach(element => element.alt = t(element.dataset.alt));
   document.getElementById('language').value = language;
   previewTheme(theme); updateDownloads();
+  window.dispatchEvent(new Event('cam-language-changed'));
 }
 function platformTab(platform, focus = false) {
   document.querySelectorAll('[data-platform]').forEach(button => {

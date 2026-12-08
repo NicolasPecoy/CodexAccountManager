@@ -12,6 +12,7 @@
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <script src="comments.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main" data-text="skip">Skip to content</a>
@@ -19,7 +20,7 @@
     <a class="brand" href="#" aria-label="Codex Account Manager home"><img src="assets/icon.svg" width="32" height="32" alt=""><span>Codex<br><b>Account Manager</b></span></a>
     <nav aria-label="Main navigation" data-label="navigation">
       <a href="#how-it-works" data-text="navHow">How it works</a><a href="#setup" data-text="navSetup">Setup</a><a href="#questions" data-text="navFaq">FAQ</a>
-      <a href="https://github.com/NicolasPecoy/CodexAccountManager" data-text="source">GitHub</a>
+      <a href="#comments" data-text="navComments">Comments</a><a href="https://github.com/NicolasPecoy/CodexAccountManager" data-text="source">GitHub</a>
       <label class="language"><span class="sr-only" data-text="language">Language</span><select id="language"><option value="en">English</option><option value="es">Español</option></select></label>
     </nav>
   </header>
@@ -70,6 +71,10 @@
       <details><summary data-text="faq4Title">Where is the manager after I close it?</summary><p data-text="faq4">In the Windows tray (sometimes in the overflow menu) or the Mac menu bar. Click the icon to reopen it. Use Quit manager to stop it until your next login. New Codex processes may take about eight seconds to detect.</p></details>
       <details><summary data-text="faq5Title">What happens when I uninstall?</summary><p data-text="faq5">Windows uninstall removes the app and startup registration, and preserves account folders and preferences. On Mac, first disable Start at login in Preferences, quit from the menu bar, then remove the app from Applications.</p></details>
     </div></section>
+    <section class="comments wrap section" id="comments" aria-labelledby="comments-title">
+      <div class="comments-intro"><p class="eyebrow" data-text="commentsEyebrow">Community feedback</p><h2 id="comments-title" data-text="commentsTitle">Join the conversation.</h2><p data-text="commentsIntro">Share a setup tip, ask a question, or tell us how the app works for you.</p><a class="button primary" href="https://github.com/NicolasPecoy/CodexAccountManager/issues/1#new_comment_field" target="_blank" rel="noopener noreferrer" data-text="commentsPost">Leave a comment on GitHub</a><p class="small muted" data-text="commentsPublic">Comments are public. A GitHub account is required to post; anyone can read them here.</p><a class="text-link" href="https://github.com/NicolasPecoy/CodexAccountManager/issues/1" target="_blank" rel="noopener noreferrer" data-text="commentsThread">View the full discussion</a></div>
+      <div class="comments-conversation"><div class="comments-tools"><p id="comments-status" role="status" aria-live="polite">Read and post comments on GitHub.</p><button class="comments-refresh" id="comments-refresh" type="button" data-text="commentsRefresh">Refresh comments</button></div><div id="comments-list" role="feed" aria-labelledby="comments-title" aria-busy="false"></div><button class="button" id="comments-more" type="button" data-text="commentsMore" hidden>Load more comments</button><noscript><p>JavaScript is needed to display comments here. You can read and post directly in the linked GitHub discussion.</p></noscript></div>
+    </section>
   </main>
   <footer class="wrap footer"><div class="brand"><img src="assets/icon.svg" width="30" height="30" alt=""><span>Codex Account Manager</span></div><p data-text="independent">An independent project. Not affiliated with OpenAI.</p><a href="https://github.com/NicolasPecoy/CodexAccountManager/issues" data-text="reportIssue">Report an issue</a></footer>
 </body>
