@@ -1,16 +1,13 @@
-Windows packaging now explicitly disables Electron Builder publishing. This fixes tagged GitHub Actions builds failing with a missing GH_TOKEN; the final release job alone uploads and publishes installers.
+## Windows account detection and toolbar fix
 
-A GitHub Pages landing page introduces the app, shows real interface screenshots, links to the latest published installers, and explains Windows and Mac setup in English and Spanish.
+Version 1.1.3 restores account recognition and the attached switcher for the updated Windows Codex desktop app branded ChatGPT. The manager now ignores hidden helpers that share the main executable. macOS behavior is unchanged.
 
-Account switching now recovers hidden, minimized, and off-screen Codex windows while preserving both account processes and independent input queues.
+Verified on Windows with Codex 26.1218.6710.0 and two distinct signed-in accounts. The toolbar followed switches to Personal and back to Work. Both windows passed native input readiness checks. All 34 automated tests and 21 UI checks passed on Windows.
 
-- Start quietly at login and keep the switcher available from the Windows tray or macOS menu bar, without a taskbar or Dock icon.
-- Automatically check this repository for newer stable releases, verify installer checksums, and install updates. Windows updates run silently; macOS may require installer authorization.
-- English is the default; the UI supports English and Spanish.
-- Self-contained installers include Electron and the manager files. Official Codex Desktop and your own sign-in remain separate prerequisites.
+## Installation
 
-Download the installer matching your computer: Windows x64, Mac Apple Silicon, or Mac Intel. `SHA256SUMS.txt` covers all three installers.
+Choose the Windows x64 installer, Mac Apple Silicon package, or Mac Intel package. Existing installations with automatic updates enabled check for updates at startup and every six hours. To update sooner, open Preferences and select Check for updates.
 
-Validation: 33 automated tests, 21 UI checks, 33 live Windows switching checks, installation/startup/uninstall/reinstall checks, and an actual Windows 1.1.0 to 1.1.1 upgrade passed. Login startup was tested without rebooting. Mac packages were structurally inspected; native Mac installation and account switching are pending user testing. Mac requires macOS 13 or later. These development installers are not distribution-signed or notarized.
+The installers include the manager and Electron. Install Codex Desktop separately and sign in with your own accounts. The standalone consumer ChatGPT app does not support this profile mechanism.
 
-Supports Codex Desktop, including the unified app named ChatGPT. The separate consumer ChatGPT app does not expose this profile mechanism.
+Mac requires macOS 13 or later. Native Mac installation and switching remain unverified. These installers are unsigned and have not been notarized. SHA256SUMS.txt covers all three installers.
