@@ -33,7 +33,10 @@ try {
         throw 'CAM_ERROR:notInstalled'
     }
     $manifest = Get-AppxPackageManifest -Package $pkg.PackageFullName
-    $app = @($manifest.Package.Applications.Application | Where-Object { $_.Executable -match '(^|[\\/])(ChatGPT|Codex)\.exe$' })
+    $app = @($manifest.Package.Applications.Application | Where-Object {
+        # Hidden helpers such as Skydive share the desktop executable.
+        $_.VisualElements.AppListEntry -ne 'none' -and $_.Executable -match '(^|[\\/])(ChatGPT|Codex)\.exe$'
+    })
     if ($app.Count -ne 1) { throw 'CAM_ERROR:invalidManifest' }
     $script:exe = Join-Path $pkg.InstallLocation $app[0].Executable
     $states = Find-Profiles

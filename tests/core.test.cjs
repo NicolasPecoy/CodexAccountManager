@@ -73,3 +73,27 @@ test('macOS personal launch creates only personal directories and waits for a re
     assert.deepEqual(await fs.readdir(temp), ['personal']);
   } finally { await fs.rm(temp, { recursive: true, force: true }); }
 });
+
+test('Windows selects the desktop app when Skydive shares ChatGPT.exe', { skip: process.platform !== 'win32' }, async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cam-manifest-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const script = path.join(dir, 'launch.ps1');
+  const source = await fs.readFile(path.join(__dirname, '..', 'launch.ps1'), 'utf8');
+  const service = new ProfileService({ script });
+  async function inspect(visibility) {
+    const mocks = `
+function Get-AppxPackage { @{PackageFullName='Test';InstallLocation='C:\\Test';Version='1'} }
+function Get-AppxPackageManifest {
+    [xml]'<Package xmlns:uap="urn:test"><Applications>
+      <Application Id="Skydive" Executable="app/ChatGPT.exe"><uap:VisualElements AppListEntry="${visibility}"/></Application>
+      <Application Id="App" Executable="app/ChatGPT.exe"><uap:VisualElements/></Application>
+    </Applications></Package>'
+}
+function Get-CimInstance { }
+`;
+    await fs.writeFile(script, source.replace('function Find-Profiles', mocks + 'function Find-Profiles'));
+    return service.inspect();
+  }
+  assert.equal((await inspect('none')).appPath, 'C:\\Test\\app\\ChatGPT.exe');
+  await assert.rejects(inspect('default'), { code: 'invalidManifest' });
+});
